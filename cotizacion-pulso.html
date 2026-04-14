@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulso — Propuesta de Desarrollo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface2: #F3F2EF;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --gold: #B38A2D;
+    --gold-light: #8B6914;
+    --purple: #5A4FCC;
+    --purple-light: #4A3FB0;
+    --teal: #1A8A6E;
+    --pink: #B84470;
+    --text: #1A1A1A;
+    --text2: #555555;
+    --text3: #888888;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'Cormorant Garamond', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 400; line-height: 1.75; overflow-x: hidden; font-size: 1.05rem; }
+  body::before {
+    display: none;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+  section { padding: 5rem 0; }
+  section + section { border-top: 1px solid var(--border); }
+
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(250,250,248,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .nav-left { display: flex; flex-direction: column; }
+  .nav-logo { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; color: var(--gold-light); letter-spacing: 0.02em; line-height: 1; }
+  .nav-sub { font-family: var(--mono); font-size: 0.6rem; color: var(--text3); letter-spacing: 0.08em; margin-top: 2px; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--text2); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.07em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .hero { padding: 9rem 0 7rem; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 0.72rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+  .hero-eyebrow::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--gold); }
+  .hero h1 { font-family: var(--serif); font-size: clamp(3.5rem, 8vw, 6.5rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; color: var(--text); margin-bottom: 1.5rem; }
+  .hero h1 em { font-style: italic; color: var(--gold-light); }
+  .hero-sub { font-size: 1.15rem; color: var(--text2); max-width: 600px; line-height: 1.8; margin-bottom: 3rem; }
+  .hero-meta { display: flex; gap: 3rem; flex-wrap: wrap; }
+  .hero-meta-item label { display: block; font-family: var(--mono); font-size: 0.68rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem; }
+  .hero-meta-item span { font-size: 1rem; color: var(--text); }
+
+  .section-num { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .section-title { font-family: var(--serif); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 300; line-height: 1.15; color: var(--text); margin-bottom: 1.5rem; }
+  .section-title em { font-style: italic; color: var(--gold-light); }
+  .section-lead { font-size: 1.1rem; color: var(--text2); max-width: 640px; line-height: 1.8; margin-bottom: 3rem; }
+
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 3rem; }
+  .problem-item { background: var(--surface); padding: 2rem; transition: background 0.2s; }
+  .problem-item:hover { background: var(--surface2); }
+  .problem-number { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .problem-item h3 { font-weight: 500; font-size: 1.05rem; color: var(--text); margin-bottom: 0.5rem; }
+  .problem-item p { font-size: 0.95rem; color: var(--text2); line-height: 1.7; }
+
+  .vision-block { background: var(--surface); border: 1px solid var(--border2); border-radius: 16px; padding: 3rem; position: relative; overflow: hidden; margin-bottom: 3rem; }
+  .vision-block::before { content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(179,138,45,0.08) 0%, transparent 70%); pointer-events: none; }
+  .vision-block .product-name { font-family: var(--serif); font-size: 3rem; font-weight: 300; color: var(--gold-light); letter-spacing: 0.05em; line-height: 1; margin-bottom: 0.3rem; }
+  .vision-block .product-proposed { font-family: var(--mono); font-size: 0.62rem; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; }
+  .vision-block .product-tagline { font-style: italic; font-family: var(--serif); font-size: 1.1rem; color: var(--text2); margin-bottom: 1.5rem; display: block; }
+  .vision-block p { font-size: 1rem; color: var(--text2); line-height: 1.85; max-width: 640px; }
+
+  .modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 3rem; }
+  .module-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; transition: border-color 0.2s, background 0.2s; }
+  .module-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .module-card.accent-purple { border-top: 2px solid var(--purple); }
+  .module-card.accent-pink { border-top: 2px solid var(--pink); }
+  .module-card.accent-gold { border-top: 2px solid var(--gold); }
+  .module-card.accent-teal { border-top: 2px solid var(--teal); }
+  .module-num { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .module-card h3 { font-weight: 500; font-size: 1.1rem; color: var(--text); margin-bottom: 0.5rem; }
+  .module-card p { font-size: 0.95rem; color: var(--text2); line-height: 1.7; margin-bottom: 1.25rem; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .feature-list li { font-size: 0.9rem; color: var(--text2); display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.5; }
+  .feature-list li::before { content: '→'; color: var(--text3); font-family: var(--mono); font-size: 0.7rem; margin-top: 2px; flex-shrink: 0; }
+
+  .tech-stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+  .tech-layer { background: var(--surface); padding: 1.5rem; }
+  .tech-layer-label { font-family: var(--mono); font-size: 0.62rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .tech-item { display: flex; flex-direction: column; gap: 0.6rem; }
+  .tech-tag { font-family: var(--mono); font-size: 0.78rem; color: var(--gold-light); background: rgba(179,138,45,0.08); border: 1px solid rgba(179,138,45,0.2); border-radius: 4px; padding: 0.25rem 0.6rem; display: inline-block; width: fit-content; }
+  .tech-tag.purple { color: var(--purple-light); background: rgba(90,79,204,0.08); border-color: rgba(90,79,204,0.2); }
+  .tech-tag.teal { color: var(--teal); background: rgba(26,138,110,0.08); border-color: rgba(26,138,110,0.2); }
+  .tech-tag.discuss { color: var(--text2); background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.1); font-style: italic; }
+  .tech-desc { font-size: 0.88rem; color: var(--text3); line-height: 1.5; }
+
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 2rem; }
+  .admin-feature { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+  .admin-feature h4 { font-weight: 500; font-size: 1rem; color: var(--text); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+  .admin-feature h4::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--purple); flex-shrink: 0; }
+  .admin-feature p { font-size: 0.92rem; color: var(--text2); line-height: 1.65; }
+
+  .stage { display: grid; grid-template-columns: auto 1fr; gap: 0 2rem; position: relative; }
+  .stage-connector { display: flex; flex-direction: column; align-items: center; padding-top: 0.25rem; }
+  .stage-dot { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border2); background: var(--surface); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.68rem; color: var(--text2); flex-shrink: 0; z-index: 1; }
+  .stage-line { width: 1px; flex: 1; background: var(--border); margin: 6px 0; min-height: 32px; }
+  .stage:last-child .stage-line { display: none; }
+  .stage-body { padding-bottom: 2.5rem; }
+  .stage-tag { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .stage-body h3 { font-weight: 500; font-size: 1.1rem; color: var(--text); margin-bottom: 0.5rem; }
+  .stage-body p { font-size: 0.97rem; color: var(--text2); line-height: 1.75; margin-bottom: 1rem; }
+  .deliverable-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dpill { font-size: 0.82rem; color: var(--text2); background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.7rem; }
+  .dpill.gold { color: var(--gold); border-color: rgba(179,138,45,0.25); background: rgba(179,138,45,0.06); }
+  .dpill.purple { color: var(--purple-light); border-color: rgba(90,79,204,0.25); background: rgba(90,79,204,0.06); }
+  .dpill.teal { color: var(--teal); border-color: rgba(26,138,110,0.25); background: rgba(26,138,110,0.06); }
+  .dpill.pink { color: var(--pink); border-color: rgba(184,68,112,0.25); background: rgba(184,68,112,0.06); }
+
+  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 1rem; }
+  .scope-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+  .scope-block h4 { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.75rem; }
+  .scope-block.in h4 { color: var(--teal); }
+  .scope-block.out h4 { color: var(--text3); }
+  .scope-block.maybe h4 { color: var(--purple-light); }
+  .scope-block ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .scope-block li { font-size: 0.9rem; color: var(--text2); display: flex; gap: 0.5rem; line-height: 1.5; }
+  .scope-block.in li::before { content: '✓'; color: var(--teal); font-size: 0.7rem; margin-top: 2px; flex-shrink: 0; }
+  .scope-block.out li::before { content: '○'; color: var(--text3); font-size: 0.7rem; margin-top: 2px; flex-shrink: 0; }
+  .scope-block.maybe li::before { content: '+'; color: var(--purple-light); font-size: 0.7rem; margin-top: 2px; flex-shrink: 0; }
+  .scope-maybe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+  .pricing-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-size: 0.97rem; }
+  .pricing-table thead tr { border-bottom: 1px solid var(--border2); }
+  .pricing-table th { text-align: left; font-family: var(--mono); font-size: 0.65rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0 1rem; font-weight: 400; }
+  .pricing-table th:not(:first-child) { text-align: right; }
+  .pricing-table td { padding: 1rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .pricing-table td:not(:first-child) { text-align: right; }
+  .stage-name { font-weight: 500; color: var(--text); display: block; margin-bottom: 0.2rem; }
+  .stage-desc { font-size: 0.8rem; color: var(--text3); }
+  .hrs { font-family: var(--mono); color: var(--text2); white-space: nowrap; }
+  .uf-val { font-family: var(--mono); color: var(--gold); white-space: nowrap; }
+  .clp-val { font-family: var(--mono); color: var(--text2); font-size: 0.85rem; white-space: nowrap; }
+
+  .pricing-total { border-top: 1px solid var(--border2); padding-top: 1.75rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+  .pt-left label { font-family: var(--mono); font-size: 0.68rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.3rem; }
+  .pt-left .pt-sub { font-size: 0.8rem; color: var(--text3); margin-top: 0.25rem; }
+  .pt-uf { font-family: var(--mono); font-size: 1.1rem; color: var(--gold); }
+  .pt-right { text-align: right; }
+  .pt-amount { font-family: var(--serif); font-size: 2.8rem; font-weight: 300; color: var(--gold-light); letter-spacing: 0.02em; line-height: 1; }
+  .pt-amount-label { font-family: var(--mono); font-size: 0.7rem; color: var(--text3); margin-top: 0.3rem; }
+
+  .info-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .info-box.accent { border-color: rgba(179,138,45,0.25); background: rgba(179,138,45,0.05); }
+  .info-box h4 { font-weight: 500; font-size: 1rem; color: var(--text); margin-bottom: 0.75rem; }
+  .info-box p { font-size: 0.95rem; color: var(--text2); line-height: 1.75; }
+  .info-box ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+  .info-box li { font-size: 0.92rem; color: var(--text2); display: flex; gap: 0.75rem; line-height: 1.6; }
+  .info-box li::before { content: '—'; color: var(--text3); font-family: var(--mono); flex-shrink: 0; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  footer { border-top: 1px solid var(--border); padding: 3rem 0; position: relative; z-index: 1; }
+  .footer-inner { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 2rem; }
+  .footer-brand .logo { font-family: var(--serif); font-size: 1.5rem; color: var(--gold-light); margin-bottom: 0.3rem; }
+  .footer-brand .logo-sub { font-family: var(--mono); font-size: 0.6rem; color: var(--text3); letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+  .footer-brand p { font-size: 0.9rem; color: var(--text3); }
+  .footer-info { text-align: right; }
+  .footer-info p { font-size: 0.9rem; color: var(--text3); line-height: 1.7; }
+
+  @media (max-width: 660px) {
+    nav { padding: 0.9rem 1.25rem; }
+    .nav-links { display: none; }
+    .problem-grid, .modules-grid, .admin-grid, .tech-stack, .scope-grid { grid-template-columns: 1fr; }
+    .scope-maybe-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 3rem; }
+    .hero-meta { gap: 1.5rem; }
+    .container { padding: 0 1.25rem; }
+    section { padding: 3.5rem 0; }
+    .pricing-table th:nth-child(2), .pricing-table td:nth-child(2) { display: none; }
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .hero > * { animation: fadeUp 0.7s ease forwards; opacity: 0; }
+  .hero .hero-eyebrow { animation-delay: 0.1s; }
+  .hero h1 { animation-delay: 0.2s; }
+  .hero .hero-sub { animation-delay: 0.3s; }
+  .hero .hero-meta { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="nav-logo">Pulso</div>
+    <div class="nav-sub">nombre propuesto</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#producto">Producto</a></li>
+    <li><a href="#tecnico">Técnico</a></li>
+    <li><a href="#etapas">Etapas</a></li>
+    <li><a href="#inversion">Inversión</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="container">
+  <div class="hero">
+    <p class="hero-eyebrow">Propuesta de desarrollo · Sociedad Chilena de Astronomía</p>
+    <h1>Sistema de inclusión<br>para comunidades<br><em>científicas</em></h1>
+    <p class="hero-sub">Plataforma de censo continuo, escucha anónima e inteligencia artificial para visibilizar diversidad, medir clima laboral y generar acción real en comunidades de investigación.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <label>Cliente</label>
+        <span>Sociedad Chilena de Astronomía</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Preparado por</label>
+        <span>Tomás Marchant</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Versión</label>
+        <span>Propuesta v1.0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="container">
+    <p class="section-num">01 — Diagnóstico</p>
+    <h2 class="section-title">El problema<br>que se quiere <em>resolver</em></h2>
+    <p class="section-lead">Las comunidades científicas en Chile no tienen datos sobre quiénes las componen, por qué la gente se va, ni qué tan seguro se siente el ambiente para personas de diversas identidades.</p>
+    <div class="problem-grid">
+      <div class="problem-item">
+        <p class="problem-number">P–01</p>
+        <h3>Sin línea de base</h3>
+        <p>No existe ningún catastro de orientación sexual, identidad de género o pertenencia a grupos históricamente excluidos en ninguna sociedad científica chilena. Las políticas de inclusión operan a ciegas.</p>
+      </div>
+      <div class="problem-item">
+        <p class="problem-number">P–02</p>
+        <h3>El formulario no genera confianza</h3>
+        <p>Un Google Form frío no da contexto ni garantías de anonimato. Las preguntas sobre identidad sexual o experiencias de discriminación generan desconfianza y alto abandono. Los datos quedan sesgados.</p>
+      </div>
+      <div class="problem-item">
+        <p class="problem-number">P–03</p>
+        <h3>Escucha puntual, no continua</h3>
+        <p>El ambiente hostil, el acoso sutil y la exclusión de redes informales ocurren entre censos. Un levantamiento anual no los detecta. Se necesita un mecanismo de señal permanente.</p>
+      </div>
+      <div class="problem-item">
+        <p class="problem-number">P–04</p>
+        <h3>Datos sin interpretación</h3>
+        <p>Aunque se levante un censo, los resultados quedan en una planilla que pocas personas saben leer. Sin interpretación automática ni recomendaciones concretas, el dato no genera cambio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTO -->
+<section id="producto">
+  <div class="container">
+    <p class="section-num">02 — Producto</p>
+    <h2 class="section-title"><em>Pulso</em><br>de censo a sistema</h2>
+    <p class="section-lead">No es una plataforma de encuestas. Es una infraestructura de escucha que vive dentro de la institución, crece con cada ciclo y genera acción, no solo reportes.</p>
+
+    <div class="vision-block">
+      <div class="product-name">Pulso</div>
+      <div class="product-proposed">Nombre propuesto — a confirmar con el equipo</div>
+      <span class="product-tagline">Escucha lo que tu comunidad científica no puede decir en voz alta.</span>
+      <p>Una plataforma web responsiva que cualquier universidad, sociedad científica o institución de investigación puede instalar con su propia identidad (white-label). Combina un chatbot de censo conversacional, encuestas de clima frecuentes, un canal de reporte anónimo y un dashboard con IA que interpreta los datos y sugiere acciones. El resultado: por primera vez, una institución puede entender su realidad de diversidad e inclusión con datos propios, confiables y accionables.</p>
+    </div>
+
+    <div class="modules-grid">
+      <div class="module-card accent-purple">
+        <p class="module-num">Módulo 01 — Censo</p>
+        <h3>Levantamiento de base</h3>
+        <p>Reemplaza el Google Form con un chatbot conversacional que genera confianza. La institución puede diseñar y publicar sus propios censos sin necesidad de código: tipos genéricos reutilizables, levantamientos específicos por departamento o cohorte, y censos recurrentes programados.</p>
+        <ul class="feature-list">
+          <li>Flujo conversacional configurable sin código</li>
+          <li>Múltiples tipos: genérico, específico por institución, recurrente</li>
+          <li>Preguntas sobre género, orientación sexual, etapa de carrera, deserción</li>
+          <li>Consentimiento informado integrado al flujo</li>
+          <li>Opción de saltar cualquier pregunta sin penalización</li>
+          <li>Exportación de datos lista para postulación a fondos</li>
+        </ul>
+      </div>
+      <div class="module-card accent-pink">
+        <p class="module-num">Módulo 02 — Pulso</p>
+        <h3>Escucha continua</h3>
+        <p>Encuestas cortas (3–5 preguntas) enviadas periódicamente. Miden la temperatura real del ambiente: pertenencia, micro-agresiones, relaciones de poder. La tendencia en el tiempo vale más que el dato puntual.</p>
+        <ul class="feature-list">
+          <li>Envío automático con frecuencia configurable</li>
+          <li>Banco de preguntas validadas sobre clima laboral e inclusión</li>
+          <li>Métricas de pertenencia, seguridad psicológica y equidad percibida</li>
+          <li>Comparación entre cohortes (posgrado, staff, postdoc)</li>
+          <li>Alerta automática si una métrica cae bajo umbral</li>
+        </ul>
+      </div>
+      <div class="module-card accent-gold">
+        <p class="module-num">Módulo 03 — Señal segura</p>
+        <h3>Canal de reporte anónimo</h3>
+        <p>Un espacio donde cualquier miembro puede reportar situaciones de discriminación, acoso o exclusión. La institución ve el agregado, nunca al individuo. Privacidad por diseño, no por política.</p>
+        <ul class="feature-list">
+          <li>Cero identificación técnica: sin IP ni cookies rastreables</li>
+          <li>Categorización de incidentes (acoso, exclusión, microagresión, otro)</li>
+          <li>Seguimiento anónimo de resolución para el reportante</li>
+          <li>Umbral mínimo antes de mostrar datos en dashboard</li>
+          <li>Exportación redactada para procesos formales</li>
+        </ul>
+      </div>
+      <div class="module-card accent-teal">
+        <p class="module-num">Módulo 04 — Inteligencia</p>
+        <h3>IA + dashboard</h3>
+        <p>La IA analiza los datos y genera lenguaje natural: patrones, riesgos, acciones sugeridas. Dashboard con tendencias visuales. El informe anual se genera con un clic, listo para adjuntar a postulaciones.</p>
+        <ul class="feature-list">
+          <li>Resumen ejecutivo en lenguaje natural generado por IA</li>
+          <li>Identificación de grupos en riesgo de deserción</li>
+          <li>Sugerencias de intervención contextualizadas</li>
+          <li>Dashboard con gráficos interactivos (series, distribuciones)</li>
+          <li>Informe PDF anual auto-generado</li>
+          <li>Comparación histórica entre ciclos</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉCNICO -->
+<section id="tecnico">
+  <div class="container">
+    <p class="section-num">03 — Arquitectura técnica</p>
+    <h2 class="section-title">Cómo se <em>construye</em></h2>
+    <p class="section-lead">Stack moderno y escalable, diseñado para multi-tenant desde el inicio. La infraestructura de nube y las herramientas de soporte se definen en conjunto con el equipo solicitante según sus capacidades operativas.</p>
+
+    <div class="tech-stack">
+      <div class="tech-layer">
+        <div class="tech-layer-label">Frontend</div>
+        <div class="tech-item">
+          <span class="tech-tag">Next.js 14</span>
+          <div class="tech-desc">App pública del chatbot y vistas de participantes. Web responsiva, funciona en cualquier dispositivo sin necesidad de app nativa.</div>
+          <span class="tech-tag">React 18</span>
+          <div class="tech-desc">Panel de administración completo como SPA. Componentes reutilizables, estado global y routing.</div>
+          <span class="tech-tag">Tailwind CSS</span>
+          <div class="tech-desc">Sistema de diseño coherente con soporte white-label por tenant mediante variables de diseño.</div>
+          <span class="tech-tag">Recharts / D3</span>
+          <div class="tech-desc">Visualizaciones del dashboard: líneas de tiempo, distribuciones, comparativas por cohorte.</div>
+        </div>
+      </div>
+      <div class="tech-layer">
+        <div class="tech-layer-label">Backend & Base de datos</div>
+        <div class="tech-item">
+          <span class="tech-tag purple">Node.js + Express</span>
+          <div class="tech-desc">API REST. Sesiones anónimas, tokens de encuesta de un solo uso y lógica de anonimato por capa.</div>
+          <span class="tech-tag purple">PostgreSQL</span>
+          <div class="tech-desc">Base de datos principal. Respuestas cifradas en reposo. Separación estricta de datos por tenant.</div>
+          <span class="tech-tag purple">Redis</span>
+          <div class="tech-desc">Sesiones temporales del chatbot, tokens de un solo uso, rate limiting de seguridad.</div>
+
+        </div>
+      </div>
+      <div class="tech-layer">
+        <div class="tech-layer-label">IA & Infraestructura</div>
+        <div class="tech-item">
+          <span class="tech-tag teal">Claude API (Anthropic)</span>
+          <div class="tech-desc">Chatbot conversacional e interpretación de datos. Bolsa de tokens incluida en la propuesta; luego el cliente provee su propia API key.</div>
+          <span class="tech-tag discuss">Nube — a definir en conjunto</span>
+          <div class="tech-desc">Se recomienda GCP (Cloud Run + Cloud SQL PostgreSQL), pero se adapta al proveedor que el equipo ya opera o prefiere. Se decide antes de la Etapa 1.</div>
+          <span class="tech-tag discuss">Motor de emails — a definir</span>
+          <div class="tech-desc">Envío de invitaciones y links de encuesta. Opciones: Resend, SendGrid u otro. Sin tracking individual de respondentes.</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <h3 style="font-weight:500; font-size:1rem; color:var(--text); margin-bottom:1.5rem;">Panel de administración — React SPA</h3>
+    <p style="font-size:0.87rem; color:var(--text2); line-height:1.8; margin-bottom:1.5rem; max-width:640px;">Aplicación React independiente con dos niveles de rol: <strong style="color:var(--text); font-weight:500;">super-admin</strong> (gestiona todas las instancias del sistema) y <strong style="color:var(--text); font-weight:500;">admin institución</strong> (cada cliente ve exclusivamente su instancia, sin acceso a datos individuales en ningún momento).</p>
+
+    <div class="admin-grid">
+      <div class="admin-feature">
+        <h4>Configuración de instancia</h4>
+        <p>Nombre, logo, colores (white-label), módulos activos y textos del chatbot. Cada cambio se refleja en tiempo real en la experiencia del participante sin necesidad de redespliegue.</p>
+      </div>
+      <div class="admin-feature">
+        <h4>Constructor de censos</h4>
+        <p>Crear y publicar censos sin código. Tipos de pregunta: texto libre, escala Likert, selección múltiple, binaria. Lógica condicional entre preguntas. Censos genéricos reutilizables, específicos por cohorte y recurrentes programados.</p>
+      </div>
+      <div class="admin-feature">
+        <h4>Gestión de participantes</h4>
+        <p>Subir CSV de correos o generar link público de participación. El admin ve tasa de respuesta por cohorte sin identificar a quién respondió. Envío y reenvío de invitaciones con control de frecuencia.</p>
+      </div>
+      <div class="admin-feature">
+        <h4>Dashboard de datos</h4>
+        <p>Visualizaciones interactivas de resultados. Los desagregados solo aparecen cuando hay mínimo N respuestas (umbral configurable). El anonimato es una restricción de arquitectura, no una opción de configuración.</p>
+      </div>
+      <div class="admin-feature">
+        <h4>Centro de señales</h4>
+        <p>Reportes del canal anónimo sin trazabilidad al reportante. El admin puede marcar como revisado, escalar o archivar. Ningún campo permite identificar a quien generó el reporte.</p>
+      </div>
+      <div class="admin-feature">
+        <h4>Generador de informes</h4>
+        <p>Informe anual en PDF generado con un clic. Incluye comparación histórica entre ciclos, métricas clave e interpretaciones de la IA, con secciones editables antes de exportar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ETAPAS -->
+<section id="etapas">
+  <div class="container">
+    <p class="section-num">04 — Desarrollo</p>
+    <h2 class="section-title">Etapas del <em>proyecto</em></h2>
+    <p class="section-lead">Cinco etapas que entregan valor incremental. Cada etapa termina con un entregable funcional revisado y aprobado por el equipo antes de iniciar la siguiente.</p>
+
+    <div class="stage">
+      <div class="stage-connector">
+        <div class="stage-dot" style="border-color:var(--gold);color:var(--gold);">E1</div>
+        <div class="stage-line"></div>
+      </div>
+      <div class="stage-body">
+        <p class="stage-tag">Etapa 1 — Base</p>
+        <h3>Arquitectura, diseño y setup</h3>
+        <p>Definición del modelo de datos, arquitectura multi-tenant, sistema de diseño white-label y decisiones de infraestructura (nube, motor de emails). Diseño UX de los flujos principales del chatbot, admin y dashboard. Todas las decisiones técnicas se cierran aquí antes de escribir código funcional.</p>
+        <div class="deliverable-pills">
+          <span class="dpill gold">Repositorio configurado</span>
+          <span class="dpill gold">Esquema de BD inicial</span>
+          <span class="dpill gold">Wireframes del chatbot</span>
+          <span class="dpill gold">Wireframes del admin</span>
+          <span class="dpill gold">Sistema de diseño white-label</span>
+          <span class="dpill gold">Decisión de infraestructura acordada</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-connector">
+        <div class="stage-dot" style="border-color:var(--purple);color:var(--purple-light);">E2</div>
+        <div class="stage-line"></div>
+      </div>
+      <div class="stage-body">
+        <p class="stage-tag">Etapa 2 — MVP Censo</p>
+        <h3>Chatbot + base de datos + admin básico</h3>
+        <p>El núcleo del producto. Chatbot conversacional conectado a Claude API, base de datos cifrada, sistema de tokens de encuesta de un solo uso, y el primer panel de administración con configuración básica, constructor de censos y vista de resultados. Este entregable es suficiente para demostrar TRL 3 ante fondos y patrocinadores.</p>
+        <div class="deliverable-pills">
+          <span class="dpill purple">Chatbot de censo funcional</span>
+          <span class="dpill purple">BD con cifrado en reposo</span>
+          <span class="dpill purple">Sistema de anonimato técnico</span>
+          <span class="dpill purple">Panel admin v1 en React</span>
+          <span class="dpill purple">Constructor de censos básico</span>
+          <span class="dpill purple">Vista de resultados básica</span>
+          <span class="dpill purple">Deploy en staging</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-connector">
+        <div class="stage-dot" style="border-color:var(--teal);color:var(--teal);">E3</div>
+        <div class="stage-line"></div>
+      </div>
+      <div class="stage-body">
+        <p class="stage-tag">Etapa 3 — Dashboard + IA</p>
+        <h3>Visualizaciones + interpretación automática</h3>
+        <p>Dashboard interactivo con gráficos de distribución, tendencias y cruce de variables. Integración completa de Claude API para interpretación de datos en lenguaje natural: resumen de resultados, identificación de grupos en riesgo y sugerencias de acción concretas. Generador de informes PDF.</p>
+        <div class="deliverable-pills">
+          <span class="dpill teal">Dashboard React con gráficos</span>
+          <span class="dpill teal">Filtros por cohorte y período</span>
+          <span class="dpill teal">Umbral de anonimato en visualizaciones</span>
+          <span class="dpill teal">Resumen IA en lenguaje natural</span>
+          <span class="dpill teal">Alertas configurables</span>
+          <span class="dpill teal">Generador de informe PDF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-connector">
+        <div class="stage-dot" style="border-color:var(--pink);color:var(--pink);">E4</div>
+        <div class="stage-line"></div>
+      </div>
+      <div class="stage-body">
+        <p class="stage-tag">Etapa 4 — Pulso + Señal segura</p>
+        <h3>Escucha continua + canal de reporte</h3>
+        <p>Módulo de encuestas periódicas con programación automática y envío por email. Módulo de señal segura con cero trazabilidad técnica al reportante. Sistema de seguimiento anónimo de resolución para quien reporta. Estos dos módulos transforman la herramienta de puntual a continua.</p>
+        <div class="deliverable-pills">
+          <span class="dpill pink">Encuestas periódicas automáticas</span>
+          <span class="dpill pink">Motor de envío de correos</span>
+          <span class="dpill pink">Canal de señal anónima</span>
+          <span class="dpill pink">Centro de gestión de reportes</span>
+          <span class="dpill pink">Seguimiento anónimo para reportante</span>
+          <span class="dpill pink">Banco de preguntas de clima laboral</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-connector">
+        <div class="stage-dot" style="border-color:var(--text3);color:var(--text2);">E5</div>
+        <div class="stage-line"></div>
+      </div>
+      <div class="stage-body">
+        <p class="stage-tag">Etapa 5 — White label + cierre</p>
+        <h3>Multi-tenant, documentación y deploy definitivo</h3>
+        <p>Motor white-label completo para incorporar nuevas instituciones. Panel de super-admin para gestionar instancias. QA integral, accesibilidad (WCAG AA) y deploy en infraestructura de producción. Documentación técnica y de usuario entregada al equipo, para que el sistema pueda ser mantenido o extendido por cualquier equipo técnico de forma independiente.</p>
+        <div class="deliverable-pills">
+          <span class="dpill">Motor white-label completo</span>
+          <span class="dpill">Panel super-admin</span>
+          <span class="dpill">Onboarding de nuevas instituciones</span>
+          <span class="dpill">Documentación técnica completa</span>
+          <span class="dpill">QA + accesibilidad WCAG AA</span>
+          <span class="dpill">Deploy en producción</span>
+          <span class="dpill">Código fuente documentado al 100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALCANCE -->
+<section>
+  <div class="container">
+    <p class="section-num">05 — Alcance</p>
+    <h2 class="section-title">Qué <em>incluye</em><br>esta propuesta</h2>
+
+    <div class="scope-grid">
+      <div class="scope-block in">
+        <h4>Incluido en el desarrollo</h4>
+        <ul>
+          <li>Chatbot conversacional de censo (web responsiva)</li>
+          <li>Backend Node.js + API REST completa</li>
+          <li>Base de datos PostgreSQL con cifrado en reposo</li>
+          <li>Panel de administración en React (SPA)</li>
+          <li>Constructor de censos: genéricos, específicos y recurrentes</li>
+          <li>Módulo de encuestas periódicas de clima (pulso)</li>
+          <li>Canal de señal segura anónima</li>
+          <li>Integración Claude API (bolsa de tokens incluida)</li>
+          <li>Dashboard con visualizaciones interactivas</li>
+          <li>Generador de informes PDF automático</li>
+          <li>Sistema multi-tenant white-label</li>
+          <li>Motor de envío de emails</li>
+          <li>Documentación técnica y de usuario</li>
+          <li>3 meses de soporte post-entrega final</li>
+        </ul>
+      </div>
+      <div class="scope-block out">
+        <h4>No incluido / a cargo del cliente</h4>
+        <ul>
+          <li>Dominio propio y certificados SSL</li>
+          <li>Infraestructura de nube (GCP u otro — se define en conjunto)</li>
+          <li>API key de Claude API post-período inicial</li>
+          <li>Mensualidad de hosting post-entrega (~100–200 USD/mes)</li>
+          <li>Auditoría de seguridad profesional externa</li>
+          <li>Traducción a idiomas distintos del español</li>
+          <li>Contenido específico de los censos (preguntas finales)</li>
+        </ul>
+      </div>
+    </div>
+
+
+  </div>
+</section>
+
+<!-- INVERSIÓN -->
+<section id="inversion">
+  <div class="container">
+    <p class="section-num">06 — Inversión</p>
+    <h2 class="section-title">Costo del <em>proyecto</em></h2>
+    <p class="section-lead">Tarifa de 1,5 UF por hora de desarrollo. Los valores en CLP son referenciales al valor de la UF al momento de esta propuesta (aprox. $39.881 CLP). La facturación se hace en UF.</p>
+
+    <table class="pricing-table">
+      <thead>
+        <tr>
+          <th>Etapa</th>
+          <th>Horas</th>
+          <th>Total UF</th>
+          <th>Ref. CLP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="stage-name">E1 — Arquitectura y diseño</span><span class="stage-desc">Setup, modelo de datos, wireframes, entornos, decisión infra</span></td>
+          <td class="hrs">20 hrs</td>
+          <td class="uf-val">30 UF</td>
+          <td class="clp-val">~$1.196.000</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">E2 — MVP Censo</span><span class="stage-desc">Chatbot, BD cifrada, anonimato técnico, admin v1</span></td>
+          <td class="hrs">50 hrs</td>
+          <td class="uf-val">75 UF</td>
+          <td class="clp-val">~$2.991.000</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">E3 — Dashboard + IA</span><span class="stage-desc">Visualizaciones, integración Claude API, alertas, PDF</span></td>
+          <td class="hrs">35 hrs</td>
+          <td class="uf-val">52,5 UF</td>
+          <td class="clp-val">~$2.094.000</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">E4 — Pulso + Señal segura</span><span class="stage-desc">Encuestas periódicas, motor de emails, canal anónimo</span></td>
+          <td class="hrs">35 hrs</td>
+          <td class="uf-val">52,5 UF</td>
+          <td class="clp-val">~$2.094.000</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">E5 — White label + cierre</span><span class="stage-desc">Multi-tenant, super-admin, QA, documentación, deploy</span></td>
+          <td class="hrs">25 hrs</td>
+          <td class="uf-val">37,5 UF</td>
+          <td class="clp-val">~$1.496.000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pricing-total">
+      <div class="pt-left">
+        <label>Total del proyecto</label>
+        <div class="pt-uf">247,5 UF</div>
+        <div class="pt-sub">165 horas · tarifa 1,5 UF/hr · IVA no incluido</div>
+      </div>
+      <div class="pt-right">
+        <div class="pt-amount">~$9.871.000</div>
+        <div class="pt-amount-label">CLP referencial · se factura en UF</div>
+      </div>
+    </div>
+
+    <div class="info-box accent">
+      <h4>Mensualidad post-entrega — a acordar</h4>
+      <p>El precio del proyecto incluye el desarrollo completo y los primeros meses de implementación y acompañamiento. Una vez la plataforma esté operativa en producción, se acordará una mensualidad para costear la infraestructura donde se aloje el sistema. El rango estimado es de <strong style="color:var(--gold-light);font-weight:500;">100–200 USD/mes</strong> dependiendo del proveedor y la cantidad de instituciones activas en la plataforma, y se define en conjunto antes del deploy final de la Etapa 5.</p>
+      <p style="margin-top:0.75rem;">Importante: al término del proyecto el cliente es dueño del 100% del código fuente y del repositorio. Esto significa que puede alojar la plataforma en la infraestructura que prefiera —su propio servidor, su cuenta de nube institucional o cualquier proveedor— sin depender de una mensualidad con el desarrollador. La opción de mensualidad acordada es un servicio opcional de administración y mantenimiento de infraestructura para quienes prefieran no gestionarla internamente.</p>
+    </div>
+
+    <div class="info-box">
+      <h4>API de inteligencia artificial (Claude / Anthropic)</h4>
+      <ul>
+        <li>Esta propuesta incluye una bolsa de tokens de Claude API para cubrir el período de desarrollo completo, pruebas y el piloto inicial con SoChiAs.</li>
+        <li>Una vez en producción, el cliente deberá proveer su propia API key de Anthropic. El costo es variable según uso; para el volumen esperado de una institución académica, el costo es bajo (estimado en menos de 20–50 USD/mes en uso normal).</li>
+      </ul>
+    </div>
+
+    <div class="info-box" style="margin-top:1.25rem;">
+      <h4>Condiciones del desarrollo</h4>
+      <ul>
+        <li>El proyecto se ejecuta y factura por etapas. Cada etapa comienza con el pago acordado y entregado el resultado funcional aprobado de la etapa anterior.</li>
+        <li>Las horas indicadas son estimaciones del alcance definido en esta propuesta. Desarrollos adicionales o cambios de alcance se cotizan y acuerdan por separado antes de ejecutarse.</li>
+        <li>El código fuente es propiedad del cliente al 100% al término del proyecto. Puede ser mantenido o extendido por cualquier equipo técnico de su preferencia de manera independiente.</li>
+        <li>Se incluyen 3 meses de soporte técnico para corrección de bugs post-entrega de la Etapa 5. Nuevas funcionalidades se cotizan por separado.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="logo">Pulso</div>
+        <div class="logo-sub">nombre propuesto</div>
+        <p>Sistema de inclusión para comunidades científicas<br>Sociedad Chilena de Astronomía · Propuesta v1.0</p>
+      </div>
+      <div class="footer-info">
+        <p>
+          Tomás Marchant<br>
+          Desarrollador independiente<br>
+          Santiago, Chile
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
